@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Websitevorschau</title><style>body{margin:0;background:#f4f4ed;color:#173c31;font:18px/1.5 system-ui,sans-serif}main{max-width:38rem;margin:14vh auto;padding:24px}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.12}</style></head>
+<body><main><h1>Websitevorschau</h1><p role="status" id="status">Die Vorschau wird geöffnet.</p><noscript>Bitte aktivieren Sie JavaScript.</noscript></main><script>
+(async () => {
+  const hint = document.getElementById('status');
+  const storageKey = 'koenigsborn_vorschau';
+  let key = new URLSearchParams(location.hash.slice(1)).get('ansicht');
+  if (!key) { try { key = sessionStorage.getItem(storageKey); } catch {} }
+  if (!key || !/^[A-Za-z0-9_-]{43}$/.test(key)) { hint.textContent = 'Bitte öffnen Sie den vollständigen Vorschaulink.'; return; }
+  try {
+    const raw = Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
+    const cryptoKey = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const response = await fetch('./ansicht.bin',{credentials:'omit'});
+    if (!response.ok) throw Error();
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},cryptoKey,bytes.slice(12));
+    try { sessionStorage.setItem(storageKey,key); } catch {}
+    document.open();
+    document.write(new TextDecoder().decode(html));
+    document.close();
+  } catch { hint.textContent = 'Die Vorschau konnte nicht geöffnet werden. Bitte prüfen Sie den vollständigen Link.'; }
+})();
+</script></body></html>
