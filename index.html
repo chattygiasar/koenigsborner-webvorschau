@@ -10,7 +10,7 @@
   try {
     const raw = Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
     const cryptoKey = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-    const response = await fetch('./ansicht-e.bin',{credentials:'omit',cache:'no-store'});
+    const response = await fetch('./ansicht-f.bin',{credentials:'omit',cache:'no-store'});
     if (!response.ok) throw Error();
     const bytes = new Uint8Array(await response.arrayBuffer());
     const packed = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},cryptoKey,bytes.slice(12));
